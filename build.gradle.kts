@@ -8,7 +8,10 @@ plugins {
     kotlin("jvm") version "1.9.0"
 }
 
-val githubRepo = "acmerobotics/MeepMeep"
+// JitPack sets VERSION to the git tag being built
+version = System.getenv("VERSION") ?: "0.0.0-local"
+
+val githubRepo = "AltaSierraRobotics/MeepMeep"
 val githubReadme = "README.md"
 
 val pomUrl = "https://github.com/$githubRepo"
@@ -56,7 +59,7 @@ publishing {
         create<MavenPublication>("meepmeep") {
             groupId = "com.acmerobotics.roadrunner"
             artifactId = "MeepMeep"
-            version = "0.1.7"
+            version = project.version.toString()
 
             from(components["java"])
             artifact(sourcesJar)

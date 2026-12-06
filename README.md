@@ -7,6 +7,7 @@ This repository is a fork of [MeepMeep](https://github.com/NoahBres/MeepMeep) th
 # Table of Contents
 
 - [Installing (Android Studio)](#-installing-android-studio)
+- [Versions and releases](#versions-and-releases)
 - [Misc](#misc)
   - [Poor Performance?](#poor-performance)
   - [Adding a second bot](#adding-a-second-bot)
@@ -34,12 +35,14 @@ This repository is a fork of [MeepMeep](https://github.com/NoahBres/MeepMeep) th
         
         repositories {
             maven { url = 'https://maven.brott.dev/' }
+            maven { url = 'https://jitpack.io' }
         }
 
         dependencies {
-            implementation 'com.acmerobotics.roadrunner:MeepMeep:0.1.7'
+            implementation 'com.github.AltaSierraRobotics:MeepMeep:v0.1.7'
         }
-        
+
+    Replace `v0.1.7` with the latest release tag from the [releases/tags page](https://github.com/AltaSierraRobotics/MeepMeep/tags). Note that the dependency is `com.github.AltaSierraRobotics:MeepMeep`, not the original `com.acmerobotics.roadrunner:MeepMeep`.
 
 7.  When android studio prompts you to make a gradle sync, click "Sync Now".
     <img src="/images/readme/installationStep7.png" width="644" height="20"/>
@@ -94,6 +97,14 @@ public class MeepMeepTesting {
    8. From here, in the bottom right of the window, press "Apply" then "Ok".
    9. It will now automatically switch to that Run/Debug Configuration profile.
 10. If at any point you would like to build code onto your Control Hub or Phone, then click the Run/Debug configuration profile at the top to open the dropdown menu and select TeamCode. Perform the same steps to switch back to MeepMeepRun.
+
+# Versions and releases
+
+Every push to `main` builds the project and tags the next patch version (`v0.1.7` -> `v0.1.8`). The tag is picked up by [JitPack](https://jitpack.io/#AltaSierraRobotics/MeepMeep), which builds and serves the artifact with no credentials needed.
+
+- For a minor or major bump, push a tag yourself (for example `git tag v0.2.0 && git push origin v0.2.0`); patch bumps continue from there.
+- The first request for a new tag triggers the JitPack build, so it can be slow. The release workflow requests it once so consumers don't wait.
+- Pull requests and non-`main` branches run a build-only CI workflow.
 
 # Misc
 

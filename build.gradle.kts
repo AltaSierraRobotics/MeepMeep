@@ -6,9 +6,18 @@ plugins {
     `java-library`
     `maven-publish`
     kotlin("jvm") version "1.9.0"
+    id("pl.allegro.tech.build.axion-release") version "1.15.5"
 }
 
-val githubRepo = "acmerobotics/MeepMeep"
+scmVersion {
+    tag {
+        prefix.set("v")
+    }
+}
+
+version = scmVersion.version
+
+val githubRepo = "AltaSierraRobotics/MeepMeep"
 val githubReadme = "README.md"
 
 val pomUrl = "https://github.com/$githubRepo"
@@ -56,7 +65,7 @@ publishing {
         create<MavenPublication>("meepmeep") {
             groupId = "com.acmerobotics.roadrunner"
             artifactId = "MeepMeep"
-            version = "0.1.7"
+            version = project.version.toString()
 
             from(components["java"])
             artifact(sourcesJar)
@@ -76,6 +85,14 @@ publishing {
     repositories {
         maven {
             url = uri("$buildDir/repository")
+        }
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/$githubRepo")
+            credentials {
+                username = System.getenv("GITHUB_ACTOR")
+                password = System.getenv("GITHUB_TOKEN")
+            }
         }
     }
 }

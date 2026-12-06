@@ -7,6 +7,7 @@ This repository is a fork of [MeepMeep](https://github.com/NoahBres/MeepMeep) th
 # Table of Contents
 
 - [Installing (Android Studio)](#-installing-android-studio)
+- [Versions and releases](#versions-and-releases)
 - [Misc](#misc)
   - [Poor Performance?](#poor-performance)
   - [Adding a second bot](#adding-a-second-bot)
@@ -33,13 +34,26 @@ This repository is a fork of [MeepMeep](https://github.com/NoahBres/MeepMeep) th
 
         
         repositories {
+            maven {
+                url = 'https://maven.pkg.github.com/AltaSierraRobotics/MeepMeep'
+                credentials {
+                    username = project.findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
+                    password = project.findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
+                }
+            }
             maven { url = 'https://maven.brott.dev/' }
         }
 
         dependencies {
             implementation 'com.acmerobotics.roadrunner:MeepMeep:0.1.7'
         }
-        
+
+    GitHub Packages requires authentication even for public packages. Create a GitHub personal access token (classic) with the `read:packages` scope and add it to `~/.gradle/gradle.properties` (not to your project):
+
+        gpr.user=<your GitHub username>
+        gpr.key=<your token>
+
+    The version `0.1.7` matches the original release, so switching to this repository does not require changing it. Newer versions are published automatically; see [Versions and releases](#versions-and-releases) and the [package list](https://github.com/AltaSierraRobotics/MeepMeep/packages) for the latest.
 
 7.  When android studio prompts you to make a gradle sync, click "Sync Now".
     <img src="/images/readme/installationStep7.png" width="644" height="20"/>
@@ -94,6 +108,14 @@ public class MeepMeepTesting {
    8. From here, in the bottom right of the window, press "Apply" then "Ok".
    9. It will now automatically switch to that Run/Debug Configuration profile.
 10. If at any point you would like to build code onto your Control Hub or Phone, then click the Run/Debug configuration profile at the top to open the dropdown menu and select TeamCode. Perform the same steps to switch back to MeepMeepRun.
+
+# Versions and releases
+
+Every push to `main` builds the project, tags the next patch version (`v0.1.7` -> `v0.1.8`), and publishes it to [GitHub Packages](https://github.com/AltaSierraRobotics/MeepMeep/packages). Versions come from git tags via the [axion-release](https://github.com/allegro/axion-release-plugin) plugin.
+
+- For a minor or major bump, push a tag yourself (for example `git tag v0.2.0 && git push origin v0.2.0`); patch bumps continue from there.
+- To (re)publish a specific version without tagging, run the **Release** workflow manually and enter the version.
+- Pull requests and non-`main` branches run a build-only CI workflow.
 
 # Misc
 

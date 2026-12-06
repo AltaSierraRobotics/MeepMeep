@@ -3,6 +3,11 @@ name: Release
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Publish this exact version without tagging (e.g. 0.1.7)
+        required: false
 
 permissions:
   contents: write
@@ -25,9 +30,11 @@ jobs:
       - name: Build
         run: ./gradlew build
       - name: Tag next version
+        if: ${{ !inputs.version }}
         run: ./gradlew release -Prelease.pushTagsOnly
       - name: Publish to GitHub Packages
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew currentVersion publishMeepmeepPublicationToGitHubPackagesRepository
+          FORCE_VERSION: ${{ inputs.version }}
+        run: ./gradlew currentVersion publishMeepmeepPublicationToGitHubPackagesRepository ${FORCE_VERSION:+-Prelease.forceVersion=$FORCE_VERSION}

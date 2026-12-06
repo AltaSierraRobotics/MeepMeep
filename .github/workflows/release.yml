@@ -23,11 +23,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build
         run: ./gradlew build publishToMavenLocal
-      - name: Tag next version
-        run: ./gradlew release -Prelease.pushTagsOnly
+      - name: Tag next patch version
+        run: |
+          LAST="$(git describe --tags --abbrev=0 --match 'v*')"
+          IFS=. read -r MAJOR MINOR PATCH <<< "${LAST#v}"
+          NEW="v$MAJOR.$MINOR.$((PATCH + 1))"
+          git tag "$NEW"
+          git push origin "$NEW"
+          echo "TAG=$NEW" >> "$GITHUB_ENV"
       - name: Trigger JitPack build
         run: |
-          TAG="$(git describe --tags --abbrev=0)"
           echo "Requesting JitPack build for $TAG"
           curl -s -o /dev/null -w "%{http_code}\n" --max-time 900 \
             "https://jitpack.io/com/github/AltaSierraRobotics/MeepMeep/$TAG/MeepMeep-$TAG.pom" || true

@@ -6,16 +6,10 @@ plugins {
     `java-library`
     `maven-publish`
     kotlin("jvm") version "1.9.0"
-    id("pl.allegro.tech.build.axion-release") version "1.15.5"
 }
 
-scmVersion {
-    tag {
-        prefix.set("v")
-    }
-}
-
-version = scmVersion.version
+// JitPack sets VERSION to the git tag being built
+version = System.getenv("VERSION") ?: "0.0.0-local"
 
 val githubRepo = "AltaSierraRobotics/MeepMeep"
 val githubReadme = "README.md"

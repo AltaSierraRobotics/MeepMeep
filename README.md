@@ -100,7 +100,7 @@ public class MeepMeepTesting {
 
 # Versions and releases
 
-Every push to `main` builds the project and tags the next patch version (`v0.1.7` -> `v0.1.8`). The tag is picked up by [JitPack](https://jitpack.io/#AltaSierraRobotics/MeepMeep), which builds and serves the artifact with no credentials needed. Versions come from git tags via the [axion-release](https://github.com/allegro/axion-release-plugin) plugin.
+Every push to `main` builds the project and tags the next patch version (`v0.1.7` -> `v0.1.8`). The tag is picked up by [JitPack](https://jitpack.io/#AltaSierraRobotics/MeepMeep), which builds and serves the artifact with no credentials needed.
 
 - For a minor or major bump, push a tag yourself (for example `git tag v0.2.0 && git push origin v0.2.0`); patch bumps continue from there.
 - The first request for a new tag triggers the JitPack build, so it can be slow. The release workflow requests it once so consumers don't wait.

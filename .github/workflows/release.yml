@@ -37,4 +37,4 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FORCE_VERSION: ${{ inputs.version }}
-        run: ./gradlew currentVersion publishMeepmeepPublicationToGitHubPackagesRepository ${FORCE_VERSION:+-Prelease.forceVersion=$FORCE_VERSION}
+        run: ./gradlew currentVersion publishMeepmeepPublicationToGitHubPackagesRepository ${FORCE_VERSION:+-PpublishVersion=$FORCE_VERSION}

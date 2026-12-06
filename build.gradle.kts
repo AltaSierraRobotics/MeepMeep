@@ -15,7 +15,7 @@ scmVersion {
     }
 }
 
-version = scmVersion.version
+version = (findProperty("publishVersion") as String?) ?: scmVersion.version
 
 val githubRepo = "AltaSierraRobotics/MeepMeep"
 val githubReadme = "README.md"

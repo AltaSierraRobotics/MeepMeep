@@ -3,15 +3,9 @@ name: Release
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      version:
-        description: Publish this exact version without tagging (e.g. 0.1.7)
-        required: false
 
 permissions:
   contents: write
-  packages: write
 
 concurrency: release
 
@@ -25,16 +19,15 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 11
       - uses: gradle/actions/setup-gradle@v4
       - name: Build
-        run: ./gradlew build
+        run: ./gradlew build publishToMavenLocal
       - name: Tag next version
-        if: ${{ !inputs.version }}
         run: ./gradlew release -Prelease.pushTagsOnly
-      - name: Publish to GitHub Packages
-        env:
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          FORCE_VERSION: ${{ inputs.version }}
-        run: ./gradlew currentVersion publishMeepmeepPublicationToGitHubPackagesRepository ${FORCE_VERSION:+-PpublishVersion=$FORCE_VERSION}
+      - name: Trigger JitPack build
+        run: |
+          TAG="$(git describe --tags --abbrev=0)"
+          echo "Requesting JitPack build for $TAG"
+          curl -s -o /dev/null -w "%{http_code}\n" --max-time 900 \
+            "https://jitpack.io/com/github/AltaSierraRobotics/MeepMeep/$TAG/MeepMeep-$TAG.pom" || true

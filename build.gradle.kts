@@ -15,7 +15,7 @@ scmVersion {
     }
 }
 
-version = (findProperty("publishVersion") as String?) ?: scmVersion.version
+version = scmVersion.version
 
 val githubRepo = "AltaSierraRobotics/MeepMeep"
 val githubReadme = "README.md"
@@ -85,14 +85,6 @@ publishing {
     repositories {
         maven {
             url = uri("$buildDir/repository")
-        }
-        maven {
-            name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/$githubRepo")
-            credentials {
-                username = System.getenv("GITHUB_ACTOR")
-                password = System.getenv("GITHUB_TOKEN")
-            }
         }
     }
 }

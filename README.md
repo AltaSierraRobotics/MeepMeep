@@ -34,26 +34,15 @@ This repository is a fork of [MeepMeep](https://github.com/NoahBres/MeepMeep) th
 
         
         repositories {
-            maven {
-                url = 'https://maven.pkg.github.com/AltaSierraRobotics/MeepMeep'
-                credentials {
-                    username = project.findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
-                    password = project.findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
-                }
-            }
             maven { url = 'https://maven.brott.dev/' }
+            maven { url = 'https://jitpack.io' }
         }
 
         dependencies {
-            implementation 'com.acmerobotics.roadrunner:MeepMeep:0.1.7'
+            implementation 'com.github.AltaSierraRobotics:MeepMeep:v0.1.7'
         }
 
-    GitHub Packages requires authentication even for public packages. Create a GitHub personal access token (classic) with the `read:packages` scope and add it to `~/.gradle/gradle.properties` (not to your project):
-
-        gpr.user=<your GitHub username>
-        gpr.key=<your token>
-
-    The version `0.1.7` matches the original release, so switching to this repository does not require changing it. Newer versions are published automatically; see [Versions and releases](#versions-and-releases) and the [package list](https://github.com/AltaSierraRobotics/MeepMeep/packages) for the latest.
+    Replace `v0.1.7` with the latest release tag from the [releases/tags page](https://github.com/AltaSierraRobotics/MeepMeep/tags). Note that the dependency is `com.github.AltaSierraRobotics:MeepMeep`, not the original `com.acmerobotics.roadrunner:MeepMeep`.
 
 7.  When android studio prompts you to make a gradle sync, click "Sync Now".
     <img src="/images/readme/installationStep7.png" width="644" height="20"/>
@@ -111,10 +100,10 @@ public class MeepMeepTesting {
 
 # Versions and releases
 
-Every push to `main` builds the project, tags the next patch version (`v0.1.7` -> `v0.1.8`), and publishes it to [GitHub Packages](https://github.com/AltaSierraRobotics/MeepMeep/packages). Versions come from git tags via the [axion-release](https://github.com/allegro/axion-release-plugin) plugin.
+Every push to `main` builds the project and tags the next patch version (`v0.1.7` -> `v0.1.8`). The tag is picked up by [JitPack](https://jitpack.io/#AltaSierraRobotics/MeepMeep), which builds and serves the artifact with no credentials needed. Versions come from git tags via the [axion-release](https://github.com/allegro/axion-release-plugin) plugin.
 
 - For a minor or major bump, push a tag yourself (for example `git tag v0.2.0 && git push origin v0.2.0`); patch bumps continue from there.
-- To (re)publish a specific version without tagging, run the **Release** workflow manually and enter the version.
+- The first request for a new tag triggers the JitPack build, so it can be slow. The release workflow requests it once so consumers don't wait.
 - Pull requests and non-`main` branches run a build-only CI workflow.
 
 # Misc

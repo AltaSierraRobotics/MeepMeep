@@ -142,7 +142,9 @@ open class BotEntity(
     }
 
     override fun setCanvasDimensions(canvasWidth: Double, canvasHeight: Double) {
+        val changed = this.canvasWidth != canvasWidth || this.canvasHeight != canvasHeight
         this.canvasWidth = canvasWidth
         this.canvasHeight = canvasHeight
+        if (changed) redrawBot()
     }
 }

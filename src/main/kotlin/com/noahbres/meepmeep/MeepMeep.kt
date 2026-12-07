@@ -16,9 +16,11 @@ import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 import javax.swing.*
 import javax.swing.border.EtchedBorder
+import kotlin.math.max
+import kotlin.math.min
 
 
-open class MeepMeep @JvmOverloads constructor(private val windowSize: Int, fps: Int = 60) {
+open class MeepMeep @JvmOverloads constructor(private val initialWindowSize: Int = 800, fps: Int = 60) {
     companion object {
         @JvmStatic
         lateinit var DEFAULT_AXES_ENTITY: AxesEntity
@@ -37,11 +39,17 @@ open class MeepMeep @JvmOverloads constructor(private val windowSize: Int, fps: 
         lateinit var FONT_CMU_BOLD: Font
     }
 
-    val windowFrame = WindowFrame("Meep Meep", windowSize)
+    // Current side length of the square canvas in pixels; updated when the window is resized
+    @Volatile
+    private var windowSize = initialWindowSize
+
+    val windowFrame = WindowFrame("Meep Meep", initialWindowSize)
     val canvas = windowFrame.canvas
 
     val colorManager = ColorManager()
 
+    // Unscaled background, kept so it can be re-scaled when the window is resized
+    private var bgSource: Image? = null
     private var bg: Image? = null
 
     private val entityList = mutableListOf<Entity>()
@@ -70,10 +78,12 @@ open class MeepMeep @JvmOverloads constructor(private val windowSize: Int, fps: 
 
     private var bgAlpha = 1.0f
 
+    @Volatile
+    private var entityResizePending = false
+
     private val render: () -> Unit = {
-        val g = canvas.bufferStrat.drawGraphics as Graphics2D
+        val g = canvas.beginFrame()
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-        g.clearRect(0, 0, canvas.width, canvas.height)
 
         // render
         if (bg != null) {
@@ -91,9 +101,10 @@ open class MeepMeep @JvmOverloads constructor(private val windowSize: Int, fps: 
         entityList.forEach { it.render(g, canvas.width, canvas.height) }
 
         // Draw fps
-        g.font = Font("Sans", Font.BOLD, 20)
+        val uiScale = FieldUtil.UI_SCALE
+        g.font = Font("Sans", Font.BOLD, (20 * uiScale).toInt().coerceAtLeast(8))
         g.color = ColorManager.COLOR_PALETTE.GREEN_600
-        g.drawString("%.1f FPS".format(loopManager.fps), 10, 20)
+        g.drawString("%.1f FPS".format(loopManager.fps), (10 * uiScale).toInt(), (20 * uiScale).toInt())
 
         // Draw mouse coords
         val mouseToFieldCoords = FieldUtil.screenCoordsToFieldCoords(
@@ -103,7 +114,7 @@ open class MeepMeep @JvmOverloads constructor(private val windowSize: Int, fps: 
             )
         )
 
-        g.font = Font("Sans", Font.BOLD, 14)
+        g.font = Font("Sans", Font.BOLD, (14 * uiScale).toInt().coerceAtLeast(8))
         // Measure font information
         val metrics = g.fontMetrics
         val coordString = "(%.1f, %.1f)".format(
@@ -113,9 +124,9 @@ open class MeepMeep @JvmOverloads constructor(private val windowSize: Int, fps: 
         val textWidth = metrics.stringWidth(coordString)
         val textHeight = metrics.height
         val textAscent = metrics.ascent
-        val coordDisplayX = 10
-        val coordDisplayY = canvas.height - 8
-        val padding = 2;
+        val coordDisplayX = (10 * uiScale).toInt()
+        val coordDisplayY = canvas.height - (8 * uiScale).toInt()
+        val padding = (2 * uiScale).toInt().coerceAtLeast(2)
         // Draw background
         g.color = if (colorManager.isDarkMode) {
             ColorManager.COLOR_PALETTE.GRAY_800
@@ -138,10 +149,16 @@ open class MeepMeep @JvmOverloads constructor(private val windowSize: Int, fps: 
         )
 
         g.dispose()
-        canvas.bufferStrat.show()
+        canvas.endFrame()
     }
 
     private val update: (deltaTime: Long) -> Unit = { deltaTime ->
+        // Entity list is only touched from the loop thread, so resizes are applied here
+        if (entityResizePending) {
+            entityResizePending = false
+            applyCanvasSize()
+        }
+
         if (entityListDirty) {
             requestedRemoveEntityList.forEach {
                 removeEntity(it)
@@ -185,6 +202,7 @@ open class MeepMeep @JvmOverloads constructor(private val windowSize: Int, fps: 
 
         windowFrame.contentPane.background = colorManager.theme.UI_MAIN_BG
         windowFrame.canvasPanel.background = colorManager.theme.UI_MAIN_BG
+        canvas.background = colorManager.theme.UI_MAIN_BG
 
         val classLoader = Thread.currentThread().contextClassLoader
 
@@ -206,6 +224,12 @@ open class MeepMeep @JvmOverloads constructor(private val windowSize: Int, fps: 
         windowFrame.canvasPanel.add(progressSliderMasterPanel)
 
         windowFrame.pack()
+
+        canvas.addComponentListener(object : ComponentAdapter() {
+            override fun componentResized(e: ComponentEvent?) {
+                onCanvasResize()
+            }
+        })
 
         canvas.addMouseMotionListener(object : MouseMotionListener {
             override fun mouseDragged(p0: MouseEvent?) {}
@@ -271,7 +295,7 @@ open class MeepMeep @JvmOverloads constructor(private val windowSize: Int, fps: 
             if (it is RoadRunnerBotEntity) it.start()
         }
 
-        onCanvasResize()
+        applyCanvasSize()
 
         loopManager.start()
 
@@ -290,7 +314,7 @@ open class MeepMeep @JvmOverloads constructor(private val windowSize: Int, fps: 
             return rotatedImage
         }
 
-        bg = when (background) {
+        bgSource = when (background) {
             Background.GRID_BLUE -> {
                 colorManager.isDarkMode = false
                 ImageIO.read(classLoader.getResourceAsStream("background/misc/field-grid-blue.jpg"))
@@ -395,7 +419,8 @@ open class MeepMeep @JvmOverloads constructor(private val windowSize: Int, fps: 
                 colorManager.isDarkMode = false
                 ImageIO.read(classLoader.getResourceAsStream("background/season-2026-biobuzz/field-2026-official.png"))
             }
-        }.getScaledInstance(windowSize, windowSize, Image.SCALE_SMOOTH)
+        }
+        bg = scaleBackground()
 
         refreshTheme()
 
@@ -403,7 +428,8 @@ open class MeepMeep @JvmOverloads constructor(private val windowSize: Int, fps: 
     }
 
     fun setBackground(image: Image): MeepMeep {
-        bg = image.getScaledInstance(windowSize, windowSize, Image.SCALE_SMOOTH)
+        bgSource = image
+        bg = scaleBackground()
 
         return this
     }
@@ -425,6 +451,7 @@ open class MeepMeep @JvmOverloads constructor(private val windowSize: Int, fps: 
 
         windowFrame.contentPane.background = colorManager.theme.UI_MAIN_BG
         windowFrame.canvasPanel.background = colorManager.theme.UI_MAIN_BG
+        canvas.background = colorManager.theme.UI_MAIN_BG
     }
 
     fun setDarkMode(isDarkMode: Boolean): MeepMeep {
@@ -433,9 +460,35 @@ open class MeepMeep @JvmOverloads constructor(private val windowSize: Int, fps: 
         return this
     }
 
+    private fun scaleBackground(): Image? {
+        val source = bgSource ?: return null
+        val size = max(windowSize, 1)
+        val scaled = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
+        val g = scaled.createGraphics()
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+        g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
+        g.drawImage(source, 0, 0, size, size, null)
+        g.dispose()
+        return scaled
+    }
+
+    // Runs on the UI thread; only slider layout happens here, the rest is applied on the loop thread
     private fun onCanvasResize() {
+        val side = min(canvas.width, canvas.height)
+        if (side > 0) progressSliderMasterPanel.setSliderWidth(side)
+
+        entityResizePending = true
+    }
+
+    // Applies the new canvas size to the field scale, background and entities in one step
+    private fun applyCanvasSize() {
+        windowSize = min(canvas.width, canvas.height).takeIf { it > 0 } ?: windowSize
+
         FieldUtil.CANVAS_WIDTH = windowSize.toDouble()
         FieldUtil.CANVAS_HEIGHT = windowSize.toDouble()
+        FieldUtil.UI_SCALE = windowSize.toDouble() / initialWindowSize
+
+        if (bgSource != null) bg = scaleBackground()
 
         entityList.forEach {
             it.setCanvasDimensions(FieldUtil.CANVAS_WIDTH, FieldUtil.CANVAS_HEIGHT)

@@ -88,9 +88,10 @@ class CompassEntity(
     }
 
     override fun setCanvasDimensions(canvasWidth: Double, canvasHeight: Double) {
-        if (this.canvasWidth != canvasWidth || this.canvasHeight != canvasHeight) redraw()
+        val changed = this.canvasWidth != canvasWidth || this.canvasHeight != canvasHeight
         this.canvasWidth = canvasWidth
         this.canvasHeight = canvasHeight
+        if (changed) redraw()
     }
 
     override fun switchScheme(scheme: ColorScheme) {

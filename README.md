@@ -60,7 +60,7 @@ import com.noahbres.meepmeep.roadrunner.entity.RoadRunnerBotEntity;
 
 public class MeepMeepTesting {
     public static void main(String[] args) {
-        MeepMeep meepMeep = new MeepMeep(800);
+        MeepMeep meepMeep = new MeepMeep();
 
         RoadRunnerBotEntity myBot = new DefaultBotBuilder(meepMeep)
                 // Set bot constraints: maxVel, maxAccel, maxAngVel, maxAngAccel, track width
@@ -135,7 +135,7 @@ import com.noahbres.meepmeep.roadrunner.entity.RoadRunnerBotEntity;
 
 public class MeepMeepTesting {
     public static void main(String[] args) {
-        MeepMeep meepMeep = new MeepMeep(800);
+        MeepMeep meepMeep = new MeepMeep();
 
         // Declare our first bot
         RoadRunnerBotEntity myFirstBot = new DefaultBotBuilder(meepMeep)
@@ -201,7 +201,7 @@ For the BIOBUZZ field, `MeepMeep#addBiobuzzEntities()` adds the HIVE frame base 
 `Background.FIELD_BIOBUZZ_OFFICIAL`.
 
 ```java
-new MeepMeep(600)
+new MeepMeep()
         .setBackground(MeepMeep.Background.FIELD_BIOBUZZ_OFFICIAL)
         .addBiobuzzEntities()
         .addEntity(myBot)

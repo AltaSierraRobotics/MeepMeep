@@ -91,3 +91,11 @@ val compileTestKotlin: KotlinCompile by tasks
 compileTestKotlin.kotlinOptions {
     jvmTarget = "1.8"
 }
+
+// Opens the starter sample: ./gradlew runSample [--args="<windowSize>"]
+tasks.register<JavaExec>("runSample") {
+    group = "application"
+    description = "Runs the MeepMeep starter sample"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.noahbres.meepmeep.sample.StarterSampleKt")
+}

@@ -103,6 +103,9 @@ class AxesEntity
                 canvasHeight.toInt()
         )
 
+        val scaledFontSize = fontSize * FieldUtil.UI_SCALE.toFloat()
+        font = font?.deriveFont(scaledFontSize)
+
         if (font != null) {
             gfx.font = font
         }
@@ -144,7 +147,7 @@ class AxesEntity
         }
 
         // Increase font size for the x labels
-        font = font?.deriveFont((fontSize * 1.2).toFloat())
+        font = font?.deriveFont((scaledFontSize * 1.2).toFloat())
         gfx.font = font
 
         val textNegativeXCoords = Vector2d(
@@ -164,7 +167,7 @@ class AxesEntity
         )
 
         // Reset font size
-        font = font?.deriveFont(fontSize)
+        font = font?.deriveFont(scaledFontSize)
         gfx.font = font
 
         // Draw y ticks
@@ -203,7 +206,7 @@ class AxesEntity
         }
 
         // Increase font size for the x labels
-        font = font?.deriveFont((fontSize * 1.2).toFloat())
+        font = font?.deriveFont((scaledFontSize * 1.2).toFloat())
         gfx.font = font
 
         val textNegativeYCoords = Vector2d(
@@ -234,9 +237,10 @@ class AxesEntity
     }
 
     override fun setCanvasDimensions(canvasWidth: Double, canvasHeight: Double) {
-        if (this.canvasWidth != canvasWidth || this.canvasHeight != canvasHeight) redrawAxes()
+        val changed = this.canvasWidth != canvasWidth || this.canvasHeight != canvasHeight
         this.canvasWidth = canvasWidth
         this.canvasHeight = canvasHeight
+        if (changed) redrawAxes()
     }
 
     override fun switchScheme(scheme: ColorScheme) {

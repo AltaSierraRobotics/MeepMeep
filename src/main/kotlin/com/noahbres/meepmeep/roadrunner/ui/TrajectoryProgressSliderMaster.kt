@@ -16,7 +16,7 @@ import kotlin.math.min
 
 class TrajectoryProgressSliderMaster(
     private val meepMeep: MeepMeep,
-    private val sliderWidth: Int,
+    private var sliderWidth: Int,
     private val sliderHeight: Int
 ) : JPanel(), MouseMotionListener, MouseListener {
     private val botList = mutableListOf<Pair<RoadRunnerBotEntity, TrajectoryProgressSubSlider>>()
@@ -47,6 +47,13 @@ class TrajectoryProgressSliderMaster(
                 }
             }
         })
+    }
+
+    fun setSliderWidth(width: Int) {
+        if (width == sliderWidth) return
+        sliderWidth = width
+        botList.forEach { (_, slider) -> slider.resizeTo(width) }
+        revalidate()
     }
 
     fun addRoadRunnerBot(bot: RoadRunnerBotEntity) {

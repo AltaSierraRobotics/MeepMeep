@@ -10,7 +10,7 @@ import javax.swing.JPanel
 class TrajectoryProgressSubSlider(
     private val entity: RoadRunnerBotEntity,
     var maxTrajectoryDuration: Double,
-    sliderWidth: Int, sliderHeight: Int,
+    sliderWidth: Int, private val sliderHeight: Int,
     var fg: Color, var bg: Color, var textColor: Color,
     font: Font? = null
 ) : JPanel() {
@@ -32,6 +32,14 @@ class TrajectoryProgressSubSlider(
         if (font != null) this.font = font
     }
 
+    fun resizeTo(newWidth: Int) {
+        if (newWidth <= 0) return
+        image = BufferedImage(newWidth, sliderHeight, BufferedImage.TYPE_INT_ARGB)
+        preferredSize = Dimension(newWidth, sliderHeight)
+        maximumSize = Dimension(newWidth, sliderHeight)
+        redraw()
+    }
+
     override fun paintComponent(gfx: Graphics?) {
         super.paintComponent(gfx)
         gfx?.drawImage(image, 0, 0, null)
@@ -44,7 +52,7 @@ class TrajectoryProgressSubSlider(
         )
 
         g.color = bg
-        g.fillRect(0, 0, width, height)
+        g.fillRect(0, 0, image.width, image.height)
 
         g.color = fg
         g.fillRect(0, 0, (image.width * progress).toInt(), image.height)

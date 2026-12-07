@@ -405,15 +405,20 @@ class ActionEntity @JvmOverloads constructor(
     }
 
     override fun setCanvasDimensions(canvasWidth: Double, canvasHeight: Double) {
-        if (this.canvasWidth != canvasWidth || this.canvasHeight != canvasHeight) redrawPath()
+        val changed = this.canvasWidth != canvasWidth || this.canvasHeight != canvasHeight
         this.canvasWidth = canvasWidth
         this.canvasHeight = canvasHeight
+        if (changed) {
+            redrawPath()
+            redrawCurrentSegment()
+        }
     }
 
     override fun switchScheme(scheme: ColorScheme) {
         if (this.colorScheme != scheme) {
             this.colorScheme = scheme
             redrawPath()
+            redrawCurrentSegment()
         }
     }
 }

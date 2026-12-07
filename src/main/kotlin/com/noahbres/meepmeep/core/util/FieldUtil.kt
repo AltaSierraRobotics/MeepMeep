@@ -17,6 +17,10 @@ class FieldUtil {
         var CANVAS_WIDTH = 0.0
         var CANVAS_HEIGHT = 0.0
 
+        /** Canvas size relative to the initial window size; scales fonts and other pixel-sized UI. */
+        @JvmStatic
+        var UI_SCALE = 1.0
+
         @JvmStatic
         @JvmOverloads
         fun screenCoordsToFieldCoords(vector2d: Vector2d, canvasWidth: Double = CANVAS_WIDTH, canvasHeight: Double = CANVAS_HEIGHT): Vector2d {
